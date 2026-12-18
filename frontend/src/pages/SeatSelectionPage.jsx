@@ -125,7 +125,7 @@ export default function SeatSelectionPage() {
     }
   };
 
-  const handleCreateBooking = async () => {
+  const handleCreateBooking = async (goToPayment = false) => {
     if (myHeldSeats.length === 0) return;
     setActionLoading(true);
     setError('');
@@ -134,7 +134,7 @@ export default function SeatSelectionPage() {
         concertId,
         seatNumbers: myHeldSeats.map((s) => s.seatNumber),
       });
-      navigate(`/booking/${data._id}`);
+      navigate(goToPayment ? `/payment/${data._id}` : `/booking/${data._id}`);
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to create booking');
       await fetchSeatData();
@@ -240,11 +240,18 @@ export default function SeatSelectionPage() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 14 }}>
                 <button
-                  onClick={handleCreateBooking}
+                  onClick={() => handleCreateBooking(true)}
                   disabled={actionLoading}
                   className="btn btn-success"
                 >
-                  {actionLoading ? 'Creating Booking...' : 'Confirm & Proceed to Pay'}
+                  {actionLoading ? 'Processing...' : 'Direct Pay Now'}
+                </button>
+                <button
+                  onClick={() => handleCreateBooking(false)}
+                  disabled={actionLoading}
+                  className="btn btn-primary"
+                >
+                  View Booking Confirmation
                 </button>
                 <button
                   onClick={handleReleaseHold}
