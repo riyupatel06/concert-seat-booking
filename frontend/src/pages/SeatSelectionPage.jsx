@@ -57,10 +57,11 @@ export default function SeatSelectionPage() {
   // Seats currently held by the logged-in user
   const myHeldSeats = useMemo(() => {
     if (!user) return [];
+    const currentUserId = String(user._id || user.id || '');
     return seats.filter(
       (s) =>
         s.status === 'HELD' &&
-        s.heldBy === user._id &&
+        String(s.heldBy?._id || s.heldBy || '') === currentUserId &&
         s.holdExpiresAt &&
         new Date(s.holdExpiresAt) > new Date()
     );
@@ -91,13 +92,16 @@ export default function SeatSelectionPage() {
     setError('');
     setSuccessMsg('');
     try {
-      await api.post('/seats/hold', {
+      const { data } = await api.post('/seats/hold', {
         concertId,
         seatNumbers: selectedSeats,
       });
+      if (Array.isArray(data.seats)) {
+        const heldMap = new Map(data.seats.map((s) => [s.seatNumber, s]));
+        setSeats((prev) => prev.map((s) => heldMap.get(s.seatNumber) || s));
+      }
       setSelectedSeats([]);
       setSuccessMsg('Seats held for 5 minutes! Proceed to confirm and pay.');
-      await fetchSeatData();
     } catch (err) {
       setError(err.response?.data?.message || 'Could not hold selected seats');
       await fetchSeatData();
